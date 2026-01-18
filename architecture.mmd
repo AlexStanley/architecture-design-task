@@ -1,0 +1,31 @@
+flowchart TB
+  U[Users] --> CF[CloudFront CDN (optional)]
+  CF --> WAF[WAF]
+  WAF --> ALB[ALB Ingress (TLS)]
+
+  subgraph AWS Account: Workload (Prod)
+    subgraph VPC[VPC: 10.20.0.0/16]
+      subgraph Public[Public Subnets (3 AZs)]
+        ALB
+      end
+      subgraph Private[Private Subnets (3 AZs)]
+        EKS[EKS Cluster]
+        API[Flask API Pods]
+        WEB[React (Nginx) Pods]
+      end
+      subgraph DB[Isolated DB Subnets]
+        RDS[(RDS PostgreSQL Multi-AZ)]
+      end
+      EKS --> API
+      EKS --> WEB
+      API --> RDS
+    end
+  end
+
+  CI[CI/CD (GitHub Actions)] --> ECR[ECR]
+  CI --> Argo[Argo CD]
+  ECR --> EKS
+  Argo --> EKS
+
+  Secrets[Secrets Manager] --> EKS
+  Logs[CloudWatch/Prometheus] --> EKS
