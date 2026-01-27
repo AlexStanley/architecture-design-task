@@ -172,7 +172,7 @@ flowchart TB
   CF --> WAF[WAF]
   WAF --> ALB[ALB Ingress (TLS)]
 
-  subgraph AWS Account: Workload (Prod)
+  subgraph AWS_Account["AWS Account: Workload (Prod)"]
     subgraph VPC[VPC: 10.20.0.0/16]
       subgraph Public[Public Subnets (3 AZs)]
         ALB
